@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ميتاء – مساعدك الذكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--surf:#f0f2f5;--text:#1c1e21;--mute:#65676b;--brand:#0866ff;--grad:linear-gradient(135deg,#0866ff,#a033ff 60%,#ff5c87);--bub:#e8f0ff;--line:#dadde1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#18191a;--surf:#242526;--text:#e4e6eb;--mute:#b0b3b8;--bub:#263a5e;--line:#3a3b3c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#18191a;--surf:#242526;--text:#e4e6eb;--mute:#b0b3b8;--bub:#263a5e;--line:#3a3b3c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex}
+#side{width:260px;background:var(--surf);padding:12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+#side button{border:0;background:none;color:var(--text);text-align:start;padding:10px;border-radius:10px;font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side button.on,#side button:hover{background:var(--line)}
+#new{background:var(--grad)!important;color:#fff!important;text-align:center!important;font-weight:600}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.logo{width:32px;height:32px;border-radius:50%;background:var(--grad);flex:none}
+#menu{display:none;border:0;background:none;font-size:22px;color:var(--text)}
+#msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 14px;border-radius:18px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.u{background:var(--bub);align-self:flex-start}
+.a{background:var(--surf);align-self:flex-end}
+#hero{margin:auto;text-align:center}
+#hero .logo{width:72px;height:72px;margin:0 auto 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:20px;padding:8px 14px;font:inherit;cursor:pointer}
+form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);align-items:flex-end}
+textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);background:var(--surf);color:var(--text);border-radius:22px;padding:10px 16px;font:inherit}
+.ib{width:42px;height:42px;border-radius:50%;border:0;background:var(--grad);color:#fff;font-size:18px;cursor:pointer;flex:none}
+.ib.g{background:var(--surf);color:var(--text)}
+.ib.on{background:var(--brand);color:#fff}.ib.rec{background:#e41e3f;color:#fff}
+#studio{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px))}
+#studio[hidden]{display:none}
+.sbox{max-width:720px;margin:auto;display:flex;flex-direction:column;gap:12px}
+.shead{display:flex;justify-content:space-between;align-items:center}
+.shead button{border:0;background:var(--surf);color:var(--text);width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+#cv{width:100%;height:auto;border-radius:12px;background:var(--surf);min-height:160px}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.ctl select,.ctl textarea,.ctl input[type=color]{font:inherit;background:var(--surf);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px;width:100%}
+.ctl input[type=color]{height:40px;padding:2px}
+.ctl .w{grid-column:1/-1}
+.btn{border:0;border-radius:12px;padding:12px;font:inherit;cursor:pointer;background:var(--surf);color:var(--text)}
+.btn.p{background:var(--grad);color:#fff;font-weight:600}
+@media(max-width:700px){#side{position:fixed;inset:0 0 0 auto;z-index:5;transform:translateX(100%);transition:.2s}#side.open{transform:none}#menu{display:block}}
+</style>
+</head>
+<body>
+<aside id="side"><button id="new">＋ محادثة جديدة</button><div id="list"></div></aside>
+<main>
+<header><button id="menu" aria-label="القائمة">☰</button><div class="logo"></div><strong>ميتاء</strong></header>
+<div id="msgs"></div>
+<form id="f"><button type="button" class="ib g" id="mic" aria-label="تحدث">🎤</button><button type="button" class="ib g" id="spk" aria-label="قراءة الردود">🔊</button><button type="button" class="ib g" id="att" aria-label="أرفق صورة">📎</button><input type="file" id="fi" accept="image/*" hidden><textarea id="t" rows="1" placeholder="اسأل ميتاء أي شيء…"></textarea><button class="ib" aria-label="إرسال">➤</button></form>
+</main>
+<div id="studio" hidden><div class="sbox">
+<div class="shead"><strong>استوديو الصور</strong><button id="sx" aria-label="إغلاق">✕</button></div>
+<canvas id="cv" width="800" height="800"></canvas>
+<div class="ctl">
+<button type="button" class="btn w" id="sup">📷 اختر صورة من جهازك</button><input type="file" id="sfi" accept="image/*" hidden>
+<label class="w">الكلام على الصورة<textarea id="stx" rows="2" placeholder="مثال: عرض الجمعة، خصم ٣٠٪"></textarea></label>
+<label>الموضع<select id="spos"><option value="bottom">أسفل</option><option value="center">وسط</option><option value="top">أعلى</option></select></label>
+<label>الفلتر<select id="sfl"><option value="none">بدون</option><option value="bw">أبيض وأسود</option><option value="warm">دافئ</option><option value="cool">بارد</option><option value="vivid">حيوي</option><option value="vintage">قديم</option></select></label>
+<label>الإطار<select id="sfr"><option value="none">بدون</option><option value="white">أبيض</option><option value="gold">ذهبي</option><option value="double">مزدوج</option></select></label>
+<label>لون الخط<input type="color" id="scol" value="#ffffff"></label>
+<label>حجم الخط<input type="range" id="ssz" min="30" max="140" value="70"></label>
+<label>خلفية خلف النص<select id="sbg"><option value="1">نعم</option><option value="0">لا</option></select></label>
+<button type="button" class="btn p w" id="sdl">⬇ تحميل الصورة</button>
+</div></div></div>
+<script>
+const SYS="أنت ميتاء، مساعد ذكي ودود. ترد بالعربية وبلهجة بسيطة ومرحة وباختصار، كأنك صديق وليس روبوتاً. للأسئلة الطبية أعطِ معلومة عامة وانصح بمراجعة الطبيب. إن لم تعرف فقل ذلك بصدق. تذكّر اسم المستخدم واهتماماته ضمن المحادثة. إذا طلب المستخدم تصميم صورة أو إعلان أو شعار فصممه فوراً كملف SVG واحد كامل (viewBox 0 0 800 800، ألوان جذابة، نص عربي واضح) داخل ردك مع جملة قصيرة، ولا ترفض. إذا أرفق صورة فصفها واشرحها.";
+const SUG=["اكتب لي رسالة شكر لزميل","اشرح لي الذكاء الاصطناعي ببساطة","اقترح خطة وجبات صحية","ساعدني أذاكر لاختبار"];
+async function apiSample(input,o={}){
+ const msgs=typeof input==="string"?[{role:"user",content:input}]:input;
+ let image=null;if(o.images&&o.images[0])image=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(o.images[0])});
+ const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,image})});
+ const j=await res.json();if(!res.ok)throw {code:"error",message:j.error};
+ if(o.onText)o.onText({text:j.text});return{text:j.text};
+}
+let chats=[],cur=null,sample=null,dict=null,busy=false;
+const $=id=>document.getElementById(id);
+try{chats=JSON.parse(localStorage.getItem("mitaa")||"[]")}catch(e){chats=[]}
+function save(){try{localStorage.setItem("mitaa",JSON.stringify(chats.slice(0,30).map(c=>({id:c.id,title:c.title,m:c.m.map(x=>({role:x.role,content:x.content}))}))))}catch(e){}}
+function newChat(){cur={id:Date.now(),title:"محادثة جديدة",m:[]};chats.unshift(cur);render();$("side").classList.remove("open")}
+function fill(d,t){const m=/<svg[\s\S]*?<\/svg>/i.exec(t);let s=t.replace(/```[a-z]*/gi,"");if(m)s=s.replace(m[0],"");else if(/<svg/i.test(s))s=s.slice(0,s.indexOf("<svg"))+"🎨 أصمم لك الصورة…";d.textContent=s.trim();if(m){const i=new Image();i.style.cssText="display:block;max-width:100%;margin-top:8px;border-radius:12px;background:#fff";i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(m[0]);d.appendChild(i)}}
+let spk=false,pend=null,ed=null;
+function loadEd(f){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{$("stx").value="";$("sfl").value="none";$("sfr").value="none";$("spos").value="bottom";$("scol").value="#ffffff";$("ssz").value=70;$("sbg").value="1";res({img:im,url:fr.result})};im.src=fr.result};fr.readAsDataURL(f)})}
+async function tryEdit(txt){
+ const st={text:$("stx").value,pos:$("spos").value,filter:$("sfl").value,frame:$("sfr").value,color:$("scol").value,size:+$("ssz").value,bg:$("sbg").value};
+ let p;try{const q=await sample("أنت محلل أوامر تعديل الصور. الحالة الحالية: "+JSON.stringify(st)+"\nطلب المستخدم: «"+txt+"»\nأجب بكائن JSON فقط بلا أي شرح: {\"intent\":\"edit\" أو \"other\",\"set\":{\"text\":نص,\"pos\":\"top|center|bottom\",\"filter\":\"none|bw|warm|cool|vivid|vintage\",\"color\":\"#rrggbb\",\"size\":30-140,\"frame\":\"none|white|gold|double\",\"bg\":\"1|0\"},\"unsupported\":[],\"reply\":\"جملة عربية قصيرة\"}. ضع في set الحقول التي طلب المستخدم تغييرها فقط. إذا طلب كلاماً حلواً بلا تحديد فألّف عبارة جميلة قصيرة ووضعها في text. ضع في unsupported كل طلب يغيّر محتوى الصورة نفسه (ملابس، خلفية، نظارة، سيارة، إضافة أو إزالة أشخاص أو أشياء). intent=other إذا كان الطلب سؤالاً أو شرحاً للصورة أو دردشة.",{cache:false,modelTier:"quick"});p=JSON.parse(/\{[\s\S]*\}/.exec(q.text)[0])}catch(e){return false}
+ const un=(p.unsupported||[]).filter(Boolean),set=p.set||{};
+ if(p.intent!=="edit"&&!un.length)return false;
+ let aiNote="";
+ if(un.length){try{const res=await fetch("/api/edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:ed.url,prompt:un.join(". ")+" — "+txt})});const j=await res.json();if(!res.ok)throw new Error(j.error);ed.url=j.image;ed.img=await new Promise(rs=>{const im=new Image();im.onload=()=>rs(im);im.src=j.image})}catch(e){aiNote="\n\n⚠️ تعذّر تعديل الصورة بالذكاء الاصطناعي: "+e.message}}
+ const map={text:"stx",pos:"spos",filter:"sfl",frame:"sfr",color:"scol",size:"ssz",bg:"sbg"};
+ for(const k in map)if(set[k]!==undefined&&set[k]!==null){const o=$(map[k]).value;$(map[k]).value=String(set[k]);if($(map[k]).value==="")$(map[k]).value=o}
+ try{await document.fonts.load("700 40px Cairo","ابج")}catch(e){}
+ SI=ed.img;draw();
+ const url=cv.toDataURL("image/png");
+ const note=aiNote;
+ cur.m.push({role:"assistant",content:(p.reply||"تم ✅")+note,img:url});
+ return true;
+}
+function speak(t){if(!spk||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<svg[\s\S]*?<\/svg>/gi,"").replace(/```[a-z]*/gi,""));u.lang="ar-SA";speechSynthesis.speak(u)}
+function b64(u){const a=atob(u.split(",")[1]),n=new Uint8Array(a.length);for(let i=0;i<a.length;i++)n[i]=a.charCodeAt(i);return new Blob([n],{type:"image/png"})}
+function dlImg(u){const a=document.createElement("a");a.href=u;a.download="mitaa-design.png";a.click()}
+function bubble(r,txt,img){const d=document.createElement("div");d.className="m "+(r==="user"?"u":"a");fill(d,txt);
+ if(img){const im=new Image();im.src=img;im.style.cssText="display:block;max-width:100%;max-height:420px;margin-top:8px;border-radius:12px";d.appendChild(im);
+  if(r!=="user"){const b=document.createElement("button");b.textContent="⬇ تحميل";b.className="btn";b.style.cssText="margin-top:8px;padding:8px 14px";b.onclick=()=>dlImg(img);d.appendChild(b)}}$("msgs").appendChild(d);$("msgs").scrollTop=1e9;return d}
+function render(){
+ const l=$("list");l.textContent="";
+ chats.forEach(c=>{const b=document.createElement("button");b.textContent=c.title;if(c===cur)b.className="on";b.onclick=()=>{cur=c;render();$("side").classList.remove("open")};l.appendChild(b)});
+ const M=$("msgs");M.textContent="";
+ if(!cur.m.length){
+  const h=document.createElement("div");h.id="hero";
+  h.innerHTML='<div class="logo"></div><h2>أهلاً، أنا ميتاء</h2><div style="color:var(--mute)">اسألني أي شيء، أو ارفع صورة 📎 واكتب: «اكتب عليها عرض الجمعة، إطار ذهبي، فلتر دافئ»</div><div class="chips"></div>';
+  SUG.forEach(s=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>send(s);h.querySelector(".chips").appendChild(b)});
+  M.appendChild(h);
+ } else cur.m.forEach(x=>bubble(x.role,x.content,x.img));
+}
+async function send(txt){
+ txt=(txt||"").trim();if((!txt&&!pend)||busy)return;txt=txt||"اشرح لي هذه الصورة";const imgs=pend?[pend]:[];pend=null;$("att").classList.remove("on");if(imgs.length)txt+="\n[صورة مرفقة]";
+ sample=apiSample;
+ if(!sample){alert("الدردشة غير متاحة هنا. افتح الصفحة داخل Claude.");return}
+ busy=true;$("t").value="";
+ let uimg=null;if(imgs.length){ed=await loadEd(imgs[0]);uimg=ed.url}
+ cur.m.push({role:"user",content:txt,img:uimg});
+ if(cur.m.length===1)cur.title=txt.slice(0,30);
+ render();
+ if(ed&&await tryEdit(txt)){busy=false;save();render();return}
+ const out=bubble("assistant","…");
+ const msgs=cur.m.map((x,i)=>({role:x.role,content:i===0?SYS+"\n\nرسالة المستخدم:\n"+x.content:x.content}));
+ try{
+  const o={cache:false,modelTier:"quick",onText:({text})=>{fill(out,text);$("msgs").scrollTop=1e9}};if(imgs.length)o.images=imgs;
+  const r=await sample(msgs,o);
+  cur.m.push({role:"assistant",content:r.text});speak(r.text);
+ }catch(e){
+  out.textContent=e&&e.code==="not_granted"?"لم يتم السماح بالدردشة.":"حدث خطأ، حاول مرة أخرى.";
+  cur.m.pop();
+ }
+ busy=false;save();render();
+}
+$("f").onsubmit=e=>{e.preventDefault();send($("t").value)};
+$("t").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("t").value)}};
+$("new").onclick=newChat;
+$("menu").onclick=()=>$("side").classList.toggle("open");
+$("mic").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("متصفحك لا يدعم الإملاء الصوتي");return}const rc=new SR();rc.lang="ar-SA";rc.onstart=()=>$("mic").classList.add("rec");rc.onend=()=>$("mic").classList.remove("rec");rc.onresult=e=>{const t=e.results[0][0].transcript;$("t").value=t;send(t)};rc.start()};
+$("spk").onclick=()=>{spk=!spk;$("spk").classList.toggle("on",spk);if(!spk&&window.speechSynthesis)speechSynthesis.cancel()};
+$("att").onclick=()=>$("fi").click();
+$("fi").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f){pend=f;$("att").classList.add("on")}};
+/* استوديو الصور */
+let SI=null;const cv=$("cv"),cx=cv.getContext("2d");
+function filt(d,f){const a=d.data;for(let i=0;i<a.length;i+=4){let R=a[i],G=a[i+1],B=a[i+2];const g=.299*R+.587*G+.114*B;
+ if(f==="bw"){R=G=B=g}
+ else if(f==="warm"){R=R*1.1+12;B=B*.88}
+ else if(f==="cool"){B=B*1.12+12;R=R*.9}
+ else if(f==="vivid"){R=g+(R-g)*1.6;G=g+(G-g)*1.6;B=g+(B-g)*1.6;R=(R-128)*1.1+128;G=(G-128)*1.1+128;B=(B-128)*1.1+128}
+ else if(f==="vintage"){const r=.393*R+.769*G+.189*B,gg=.349*R+.686*G+.168*B,b=.272*R+.534*G+.131*B;R=r*.9+25;G=gg*.9+20;B=b*.9+20}
+ a[i]=R;a[i+1]=G;a[i+2]=B}}
+function draw(){
+ const W0=SI?SI.width:800,H0=SI?SI.height:800,k=Math.min(1,1080/Math.max(W0,H0));
+ const W=Math.round(W0*k),H=Math.round(H0*k);cv.width=W;cv.height=H;
+ cx.fillStyle="#888";cx.fillRect(0,0,W,H);
+ if(!SI){cx.fillStyle="#fff";cx.font="700 28px Cairo,Tahoma,sans-serif";cx.textAlign="center";cx.fillText("اختر صورة لتبدأ",W/2,H/2);return}
+ cx.drawImage(SI,0,0,W,H);
+ const f=$("sfl").value;if(f!=="none"){const d=cx.getImageData(0,0,W,H);filt(d,f);cx.putImageData(d,0,0)}
+ const t=$("stx").value.trim();
+ if(t){
+  const fs=$("ssz").value/800*W;cx.font="700 "+fs+"px Cairo,Tahoma,Arial,sans-serif";cx.direction="rtl";cx.textAlign="center";cx.textBaseline="middle";
+  const maxw=W*.84,lines=[];
+  t.split("\n").forEach(p=>{let ln="";p.split(/\s+/).forEach(w=>{const x=ln?ln+" "+w:w;if(cx.measureText(x).width>maxw&&ln){lines.push(ln);ln=w}else ln=x});lines.push(ln)});
+  const lh=fs*1.5,bh=lines.length*lh+fs,pos=$("spos").value;
+  let y0=pos==="top"?W*.05:pos==="center"?(H-bh)/2:H-bh-W*.05;
+  if($("sbg").value==="1"){cx.fillStyle="rgba(0,0,0,.45)";cx.fillRect(0,y0,W,bh)}
+  cx.fillStyle=$("scol").value;cx.shadowColor="rgba(0,0,0,.6)";cx.shadowBlur=$("sbg").value==="1"?0:fs*.15;
+  lines.forEach((l,i)=>cx.fillText(l,W/2,y0+fs*.5+lh*i+lh/2));cx.shadowBlur=0;
+ }
+ const fr=$("sfr").value,b=W*.03;
+ if(fr==="white"||fr==="gold"){cx.lineWidth=b;cx.strokeStyle=fr==="white"?"#fff":"#d4af37";cx.strokeRect(b/2,b/2,W-b,H-b)}
+ if(fr==="double"){cx.lineWidth=b;cx.strokeStyle="#fff";cx.strokeRect(b/2,b/2,W-b,H-b);cx.lineWidth=b/4;cx.strokeStyle="#d4af37";cx.strokeRect(b*1.6,b*1.6,W-b*3.2,H-b*3.2)}
+}
+["stx","spos","sfl","sfr","scol","ssz","sbg"].forEach(i=>$(i).addEventListener("input",draw));
+$("sx").onclick=()=>{$("studio").hidden=true};
+$("sup").onclick=()=>$("sfi").click();
+$("sfi").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{SI=im;draw()};im.src=fr.result};fr.readAsDataURL(f)};
+$("sdl").onclick=async()=>{
+ if(!SI){alert("اختر صورة أولاً");return}
+ const dl=await claude.use("downloads").catch(()=>null);
+ if(!dl){alert("التحميل غير متاح هنا. اضغط مطولاً على الصورة لحفظها.");return}
+ cv.toBlob(b=>{dl.save({filename:"mitaa-design.png",data:b}).catch(()=>{})},"image/png");
+};
+if(chats.length)cur=chats[0];else{cur={id:Date.now(),title:"محادثة جديدة",m:[]};chats.push(cur)}
+render();
+</script>
+</body>
+</html>
